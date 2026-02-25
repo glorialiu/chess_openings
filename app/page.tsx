@@ -14,14 +14,26 @@ const INITIAL_INDEX = -1;
 
 export default function Home() {
   const [index, setIndex] = useState(INITIAL_INDEX);
+  const [depth, setDepth] = useState('1');
 
-  function newOpening() {
-    setIndex(getRandomInt(openingsJson.length));
+  function newOpening(random: boolean) {
+  	if (random) {
+  	  setIndex(getRandomInt(openingsJson.length, true));
+  	} else {
+      setIndex(getRandomInt(openingsJson.length, false));
+    }
   }
-  function getRandomInt(max: number) {
+  
+  function getRandomInt(max: number, random: boolean) {
     var newRandom = Math.floor(Math.random() * max);
-    while (newRandom == index) {
-      newRandom = Math.floor(Math.random() * max);
+    if (random === true){
+	  while (newRandom === index) {
+	  	newRandom = Math.floor(Math.random() * max);
+	  }
+    } else {
+      while (newRandom === index || !openingsJson[newRandom].moves.includes(`${Number(depth)}.`) || openingsJson[newRandom].moves.includes(`${Number(depth) + 1}.`)) {
+    	newRandom = Math.floor(Math.random() * max);
+      }
     }
     return newRandom;
   }
@@ -53,24 +65,28 @@ export default function Home() {
         <p>Opening Randomizer</p>
       </div>
       <div className={styles.board}>
-        <Chessboard
-          position={renderOpeningFEN()}
-          boardWidth={250}
-          showBoardNotation={false}
-        />
+        <Chessboard position={renderOpeningFEN()} boardWidth={250} showBoardNotation={false}></Chessboard>
       </div>
       <div className={styles.description}>
         {renderOpeningMoves()}
         <br />
         <br />
-        {renderOpeningName()}
+        <i>{renderOpeningName()}</i>
       </div>
-      <div></div>
       <div className={styles.bottomContainer}>
-        <button className={styles.newOpeningButton} onClick={newOpening}>
-          New Opening!
+      	<div className={styles.sliderContainer}>
+      		<p><b>Depth</b>: {depth}</p>
+      		<br />
+      		<input className={styles.newRangeSlider} type="range" min="1" max="10" step="1" value={depth} onChange={e => setDepth(e.target.value)}></input>
+      	</div>
+      	<br />
+        <button className={styles.newOpeningButton} onClick={() => newOpening(false)}>
+          Generate
         </button>
-        ;
+        <br />
+        <button className={styles.newOpeningButton} onClick={() => newOpening(true)}>
+          Random
+        </button>
         <div className={styles.footer}>
           2024 ©{" "}
           <a href="https://github.com/glorialiu/chess_openings">
@@ -81,6 +97,7 @@ export default function Home() {
             <u>ECO</u>
           </a>
           .
+          <br />
         </div>
       </div>
     </main>
